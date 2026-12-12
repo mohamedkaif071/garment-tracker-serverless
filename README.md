@@ -66,6 +66,7 @@ terraform destroy
 - Built every piece by hand first (DynamoDB table, IAM role, Lambda, API Gateway, S3 website) to understand each one, then rebuilt it all with Terraform
 - Deployed from a fresh clone of this repo in CloudShell: `terraform apply` created 14 resources in about 13 seconds
 - Saved an order through the web page and saw it appear in the table, using the Terraform-built site
+- Ran `terraform destroy` (14 resources destroyed), then listed the tables, functions, APIs, buckets and roles in the account to check that nothing from the project was left
 
 ## Known limits
 
