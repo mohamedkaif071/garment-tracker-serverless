@@ -30,7 +30,7 @@ Browser --> S3 website (the page) --> API Gateway --> Lambda (Python) --> Dynamo
 
 - Serverless design on AWS: S3, API Gateway, Lambda, DynamoDB
 - Least-privilege IAM: the function's role is limited to one table
-- Infrastructure as code with Terraform: 14 resources, no manual steps
+- Infrastructure as code with Terraform: 15 resources, no manual steps
 - The API address is passed into the web page by Terraform, so nothing is copied by hand
 
 ## Files
@@ -45,6 +45,7 @@ Browser --> S3 website (the page) --> API Gateway --> Lambda (Python) --> Dynamo
 | `outputs.tf` | Prints the website and API addresses |
 | `src/lambda_function.py` | The function code |
 | `web/index.html.tpl` | The page (Terraform fills in the API address) |
+| `.github/workflows/check.yml` | Pull request and `main` checks: format, validate, plan |
 
 ## Deploy it yourself
 
@@ -63,12 +64,17 @@ When it finishes, open the `website_url` it prints. To remove everything:
 terraform destroy
 ```
 
+## Automatic checks
+
+Every pull request, and every change to `main`, runs a GitHub Actions workflow: `terraform fmt -check`, `terraform init`, `terraform validate`, then `terraform plan` against AWS. The plan runs with a read-only AWS role that GitHub assumes through OpenID Connect, so no AWS keys are stored in GitHub, and the role's trust rule only allows this repo's pull requests and `main` branch. The workflow only checks the code; it does not deploy.
+
 ## What I tested
 
 - Built every piece by hand first (DynamoDB table, IAM role, Lambda, API Gateway, S3 website) to understand each one, then rebuilt it all with Terraform
-- Deployed from a fresh clone of this repo in CloudShell: `terraform apply` created 14 resources in about 13 seconds
+- Deployed from a fresh clone of this repo in CloudShell with `terraform apply` (14 resources), then re-tested after adding the Lambda log group (15 resources)
 - Saved an order through the web page and saw it appear in the table, using the Terraform-built site
-- Ran `terraform destroy` (14 resources destroyed), then listed the tables, functions, APIs, buckets and roles in the account to check that nothing from the project was left
+- Opened a pull request and the checks passed (format, validate, plan), then passed again on `main` after the merge
+- Ran `terraform destroy` (15 resources destroyed, including the log group), then listed the tables, functions, APIs, buckets, roles and log groups in the account to check that nothing from the project was left
 
 ## Known limits
 
@@ -76,6 +82,6 @@ terraform destroy
 - The API has no sign-in: anyone with the address can read and add orders. Amazon Cognito or an API authorizer would fix this.
 - CORS allows any origin (`*`), and the bucket is public by design, because it only holds the public web page.
 - Terraform state is stored locally, not in a remote backend.
-- No automated pipeline yet: deployment is run by hand.
+- Deployment is still run by hand: the pipeline checks the code but does not run `terraform apply`.
 - Order numbers are not checked for duplicates, so reusing a number overwrites that order.
 - I have not measured what this costs to run. There are no hourly servers: Lambda, API Gateway and DynamoDB charge per request.
