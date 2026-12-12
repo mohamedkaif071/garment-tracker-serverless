@@ -41,8 +41,16 @@ data "archive_file" "lambda" {
   output_path = "${path.module}/build/function.zip"
 }
 
+# The worker's log folder. Managing it here means "terraform destroy" removes it too,
+# and old messages are deleted after 14 days.
+resource "aws_cloudwatch_log_group" "lambda" {
+  name              = "/aws/lambda/${var.project}-fn"
+  retention_in_days = 14
+}
+
 # The worker
 resource "aws_lambda_function" "orders" {
+  depends_on       = [aws_cloudwatch_log_group.lambda]
   function_name    = "${var.project}-fn"
   role             = aws_iam_role.lambda.arn
   runtime          = "python3.12"

@@ -14,6 +14,8 @@ This is part of a set of three projects that build the same app in different way
 
 ## How it works
 
+![Architecture diagram](docs/architecture.svg)
+
 ```
 Browser --> S3 website (the page) --> API Gateway --> Lambda (Python) --> DynamoDB
 ```
@@ -37,7 +39,7 @@ Browser --> S3 website (the page) --> API Gateway --> Lambda (Python) --> Dynamo
 |---|---|
 | `main.tf` | Provider settings and the project name prefix |
 | `dynamodb.tf` | The orders table (pay per request) |
-| `lambda.tf` | The Lambda function, its IAM role, and the table-only policy |
+| `lambda.tf` | The Lambda function, its IAM role, the table-only policy, and its log group (kept 14 days) |
 | `api.tf` | The HTTP API, route, stage, and permission for it to call the function |
 | `website.tf` | The S3 bucket, public-read rule, website settings, and the page |
 | `outputs.tf` | Prints the website and API addresses |
